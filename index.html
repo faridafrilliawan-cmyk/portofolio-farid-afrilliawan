@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portfolio - Mukhamat Farid Afrilliawan</title>
+
+  <!-- GOOGLE FONT -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- LUCIDE ICONS (via CDN) -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    :root {
+      --primary: #0ea5e9;
+      --primary-dark: #0284c7;
+      --bg-dark: #0f172a;
+      --bg-card: rgba(30, 41, 59, 0.7);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* LATAR BELAKANG BLOB */
+    .blob {
+      position: fixed;
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, rgba(14, 165, 233, 0.1) 0%, rgba(15, 23, 42, 0) 70%);
+      border-radius: 50%;
+      z-index: -1;
+      filter: blur(40px);
+    }
+    .blob-1 { top: -100px; right: -100px; }
+    .blob-2 { bottom: -100px; left: -100px; }
+
+    /* NAVIGASI HAMBURGER */
+    .nav-toggle {
+      position: fixed;
+      top: 25px;
+      right: 25px;
+      z-index: 3000;
+      background: var(--primary);
+      color: white;
+      width: 50px;
+      height: 50px;
+      border-radius: 12px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      box-shadow: 0 10px 20px rgba(14, 165, 233, 0.3);
+      transition: 0.3s;
+    }
+    .nav-toggle:hover { transform: scale(1.1); background: var(--primary-dark); }
+
+    .nav-menu {
+      position: fixed;
+      top: 0;
+      right: -100%;
+      width: 300px;
+      height: 100vh;
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(15px);
+      z-index: 2900;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 40px;
+      transition: 0.5s cubic-bezier(0.77, 0, 0.175, 1);
+      border-left: 1px solid rgba(14, 165, 233, 0.2);
+    }
+    .nav-menu.active { right: 0; }
+
+    .nav-link {
+      color: white;
+      text-decoration: none;
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin: 15px 0;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      transition: 0.3s;
+      opacity: 0;
+      transform: translateX(20px);
+    }
+    .nav-menu.active .nav-link { opacity: 1; transform: translateX(0); }
+    .nav-link:hover { color: var(--primary); padding-left: 10px; }
+
+    /* TOMBOL NEXT (POJOK KANAN BAWAH) */
+    .next-page-btn {
+      position: fixed;
+      bottom: 25px;
+      right: 25px;
+      z-index: 3000;
+      background: rgba(14, 165, 233, 0.9);
+      color: white;
+      padding: 10px 18px;
+      border-radius: 50px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      backdrop-filter: blur(5px);
+      box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+      transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      border: 1px solid rgba(255,255,255,0.1);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(20px);
+    }
+    .next-page-btn.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+    .next-page-btn:hover {
+      background: var(--primary);
+      transform: scale(1.05);
+    }
+
+    /* HERO SECTION */
+    header {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 20px;
+      background: radial-gradient(circle at center, rgba(14, 165, 233, 0.15) 0%, var(--bg-dark) 100%);
+      cursor: pointer;
+    }
+
+    .hero-content {
+      animation: fadeInDown 1.2s ease;
+    }
+
+    h1 {
+      font-size: clamp(2.5rem, 8vw, 4.5rem);
+      font-weight: 800;
+      background: linear-gradient(to right, #fff, var(--primary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      font-size: clamp(1rem, 3vw, 1.25rem);
+      color: var(--text-muted);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      font-weight: 500;
+      margin-bottom: 30px;
+    }
+
+    .hero-tagline {
+      font-size: 1.25rem;
+      color: var(--primary);
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      margin-top: 10px;
+      text-transform: uppercase;
+    }
+
+    .scroll-down {
+      margin-top: 50px;
+      animation: bounce 2s infinite;
+      color: var(--primary);
+    }
+
+    /* LAYOUT DASAR */
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    section {
+      padding: 60px 0; /* Mengurangi padding atas bawah sedikit agar proporsional */
+      margin-bottom: 40px;
+      opacity: 0;
+      transform: translateY(30px);
+      transition: all 0.8s ease-out;
+      /* Penyesuaian agar judul berhenti tepat di atas */
+      scroll-margin-top: 30px; 
+    }
+
+    section.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .section-title {
+      font-size: 1.8rem;
+      margin-bottom: 40px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      color: var(--primary);
+    }
+
+    /* PROFIL GRID */
+    .profile-grid {
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      gap: 50px;
+      align-items: start;
+    }
+
+    @media (max-width: 850px) {
+      .profile-grid { grid-template-columns: 1fr; text-align: center; justify-items: center; }
+    }
+
+    .profile-img-container img {
+      width: 100%;
+      aspect-ratio: 1/1;
+      object-fit: cover;
+      object-position: top;
+      border-radius: 30px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      border: 2px solid rgba(255,255,255,0.1);
+      cursor: zoom-in;
+      transition: 0.4s;
+    }
+
+    .bio p {
+      margin-bottom: 20px;
+      font-size: 1.1rem;
+      color: #cbd5e1;
+      text-align: justify;
+    }
+
+    /* TOMBOL CV */
+    .cv-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--primary);
+      color: white;
+      padding: 12px 28px;
+      border-radius: 50px;
+      text-decoration: none;
+      font-weight: 600;
+      margin-top: 10px;
+      transition: 0.3s;
+      box-shadow: 0 10px 20px rgba(14, 165, 233, 0.2);
+    }
+    .cv-button:hover {
+      background: var(--primary-dark);
+      transform: translateY(-3px);
+      box-shadow: 0 15px 25px rgba(14, 165, 233, 0.3);
+    }
+
+    /* KARTU DAN TIMELINE */
+    .card {
+      background: var(--bg-card);
+      backdrop-filter: blur(10px);
+      padding: 30px;
+      border-radius: 24px;
+      border: 1px solid rgba(255,255,255,0.05);
+      transition: 0.3s;
+      height: 100%;
+      width: 100%;
+    }
+
+    .card:hover {
+      border-color: rgba(14, 165, 233, 0.4);
+      background: rgba(30, 41, 59, 0.85);
+      transform: translateY(-5px);
+    }
+
+    .timeline-item {
+      padding-left: 20px;
+      border-left: 2px solid var(--primary);
+      margin-bottom: 25px;
+      position: relative;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .timeline-item:hover { transform: translateX(5px); }
+    .timeline-item h4 { margin-bottom: 5px; color: #fff; font-size: 1.1rem; }
+    .timeline-item .date { font-size: 0.85rem; color: var(--primary); font-weight: 600; margin-bottom: 8px; display: block; }
+    .timeline-item .sub { font-size: 0.95rem; color: var(--text-muted); }
+
+    /* KEAHLIAN */
+    .skills-wrapper {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 25px;
+    }
+
+    @media (max-width: 640px) { .skills-wrapper { grid-template-columns: 1fr; } }
+
+    .skill-tag {
+      display: inline-block;
+      padding: 8px 16px;
+      background: rgba(14, 165, 233, 0.1);
+      color: var(--primary);
+      border-radius: 50px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      margin: 4px;
+      border: 1px solid rgba(14, 165, 233, 0.2);
+    }
+
+    /* KONTAK LINK */
+    .contact-links {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+
+    .contact-item {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 20px;
+      background: rgba(255,255,255,0.03);
+      border-radius: 20px;
+      text-decoration: none;
+      color: var(--text-main);
+      transition: 0.3s;
+      border: 1px solid transparent;
+    }
+
+    .contact-item:hover {
+      background: rgba(14, 165, 233, 0.1);
+      border-color: var(--primary);
+      transform: translateY(-5px);
+    }
+
+    .contact-info-text { display: flex; flex-direction: column; }
+    .contact-label { font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; }
+    .contact-value { font-size: 1rem; font-weight: 500; word-break: break-all; }
+
+    /* MODAL POPUP */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.95);
+      z-index: 2000;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      backdrop-filter: blur(12px);
+    }
+
+    .modal-content-card {
+      background: #1e293b;
+      padding: 40px;
+      border-radius: 30px;
+      max-width: 600px;
+      width: 100%;
+      border: 1px solid rgba(14, 165, 233, 0.3);
+      position: relative;
+      animation: zoom 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .modal-img { max-width: 90%; max-height: 90vh; border-radius: 15px; }
+    
+    /* JEDA BESAR ANTARA KONTAK DAN PENUTUP */
+    #closing {
+      margin-top: 150px; /* Jeda lebih besar tetap dipertahankan */
+      text-align: center;
+      padding: 100px 20px;
+      background: linear-gradient(to bottom, transparent, rgba(14, 165, 233, 0.05));
+      border-radius: 40px;
+      scroll-margin-top: 20px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 40px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      border-top: 1px solid rgba(255,255,255,0.05);
+    }
+
+    @keyframes fadeInDown {
+      from { opacity: 0; transform: translateY(-30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes bounce {
+      0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+      40% {transform: translateY(-10px);}
+      60% {transform: translateY(-5px);}
+    }
+    @keyframes zoom {
+      from { transform: scale(0.8); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+  </style>
+</head>
+<body>
+
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+
+  <!-- MENU NAVIGASI -->
+  <div class="nav-toggle" onclick="toggleMenu(event)">
+    <i data-lucide="menu" id="menu-icon"></i>
+  </div>
+
+  <nav class="nav-menu" id="nav-menu">
+    <a href="#profile" class="nav-link" onclick="toggleMenu()" style="transition-delay: 0.1s;"><i data-lucide="user"></i> Profil</a>
+    <a href="#education" class="nav-link" onclick="toggleMenu()" style="transition-delay: 0.2s;"><i data-lucide="graduation-cap"></i> Riwayat Sekolah</a>
+    <a href="#experience" class="nav-link" onclick="toggleMenu()" style="transition-delay: 0.3s;"><i data-lucide="award"></i> Pengalaman</a>
+    <a href="#skills" class="nav-link" onclick="toggleMenu()" style="transition-delay: 0.4s;"><i data-lucide="layers"></i> Keahlian</a>
+    <a href="#contact" class="nav-link" onclick="toggleMenu()" style="transition-delay: 0.5s;"><i data-lucide="send"></i> Kontak</a>
+  </nav>
+
+  <!-- TOMBOL NEXT POJOK KANAN BAWAH -->
+  <div class="next-page-btn" id="next-btn" onclick="goToNextSection()">
+    <span id="next-text">Lanjut</span>
+    <i data-lucide="arrow-right" size="16"></i>
+  </div>
+
+  <!-- HERO SECTION -->
+  <header id="hero-header" onclick="scrollToProfile(event)">
+    <div class="hero-content">
+      <p class="subtitle">Personal Portfolio</p>
+      <h1>Farid Afrilliawan</h1>
+      <p class="hero-tagline">
+        MAHASISWA TEKNIK PENGOLAHAN LIMBAH PPNS
+      </p>
+      <p style="font-size: 1.1rem; color: #94a3b8; max-width: 700px; margin: 15px auto 0 auto;">
+        Environmental Enthusiast | Future Sustainability Engineer
+      </p>
+    </div>
+    <div class="scroll-down">
+      <i data-lucide="chevron-down" size="32"></i>
+    </div>
+  </header>
+
+  <div class="container">
+    
+    <!-- SECTION PROFILE -->
+    <section id="profile">
+      <h2 class="section-title"><i data-lucide="user"></i> PROFILE</h2>
+      <div class="profile-grid">
+        <div class="profile-img-container">
+          <img id="main-photo" src="54767.jpeg" alt="Mukhamat Farid Afrilliawan">
+        </div>
+        <div class="bio">
+          <p>
+            Saya adalah <strong>Mukhamat Farid Afrilliawan</strong>, lahir di Gresik pada 12 April 2007. Saya merupakan mahasiswa aktif Program Studi D4 Teknik Pengolahan Limbah yang memiliki ketertarikan kuat terhadap isu lingkungan, khususnya dalam pengolahan limbah dan keberlanjutan.
+          </p>
+          <p>
+            Sebagai individu yang aktif, adaptif, dan berorientasi pada pengembangan diri, saya memiliki pengalaman dalam berbagai kegiatan organisasi dan kepanitiaan yang membentuk kemampuan kepemimpinan, komunikasi, serta kerja tim.
+          </p>
+          <p>
+            Saya juga dikenal memiliki semangat belajar yang tinggi, rasa ingin tahu yang besar, serta terbuka terhadap pengalaman dan tantangan baru. Saya percaya bahwa kontribusi di bidang lingkungan adalah langkah nyata untuk masa depan.
+          </p>
+          
+          <!-- TOMBOL CV -->
+          <a href="https://drive.google.com/file/d/1NHon4w5JmrvO4YWJuWZZ2UEFD1Ulu5Tr/view?usp=drivesdk" target="_blank" class="cv-button">
+            <i data-lucide="file-text"></i> Lihat CV Saya
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION PENDIDIKAN -->
+    <section id="education">
+      <h2 class="section-title"><i data-lucide="graduation-cap"></i> RIWAYAT SEKOLAH</h2>
+      <div class="card">
+        <div class="timeline-item" onclick="showPopup('PPNS', '2025 - Sekarang', 'D4 Teknik Pengolahan Limbah', 'Fokus pada teknologi pengolahan limbah industri, domestik, dan B3 untuk menciptakan solusi lingkungan yang berkelanjutan.')">
+          <span class="date">2025 - Sekarang</span>
+          <h4>Politeknik Perkapalan Negeri Surabaya</h4>
+          <p class="sub">D4 Teknik Pengolahan Limbah</p>
+        </div>
+        <div class="timeline-item" onclick="showPopup('SMA Negeri 1 Kebomas', '2022 - 2025', 'Pendidikan Menengah Atas', 'Aktif dalam bidang organisasi kepemimpinan dan mempertahankan prestasi akademik yang baik.')">
+          <span class="date">2022 - 2025</span>
+          <h4>SMA Negeri 1 Kebomas Gresik</h4>
+          <p class="sub">Pendidikan Menengah Atas</p>
+        </div>
+        <div class="timeline-item" onclick="showPopup('SMP Negeri 22 Gresik', '2019 - 2022', 'Pendidikan Menengah Pertama', 'Mulai mengembangkan minat dalam kegiatan sosial dan organisasi sekolah.')">
+          <span class="date">2019 - 2022</span>
+          <h4>SMP Negeri 22 Gresik</h4>
+          <p class="sub">Pendidikan Menengah Pertama</p>
+        </div>
+        <div class="timeline-item" onclick="showPopup('MI Manbaur Rohmah', '2014 - 2019', 'Pendidikan Dasar', 'Membangun landasan karakter dan nilai-nilai dasar pendidikan.')">
+          <span class="date">2014 - 2019</span>
+          <h4>MI Ma’arif NU Manbaur Rohmah</h4>
+          <p class="sub">Pendidikan Dasar</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION PENGALAMAN -->
+    <section id="experience">
+      <h2 class="section-title"><i data-lucide="award"></i> PENGALAMAN</h2>
+      <div class="card">
+        <div class="timeline-item" onclick="showPopup('Staff Ahli BEM PPNS', '2026 - Sekarang', 'Kementerian PSDM', 'Mengelola program pengembangan sumber daya mahasiswa dan koordinasi antar departemen.')">
+          <span class="date">2026 - Sekarang</span>
+          <h4>Staff Ahli BEM PPNS</h4>
+          <p class="sub">Kementerian PSDM</p>
+        </div>
+        <div class="timeline-item" onclick="showPopup('Staff Magang BEM PPNS', '2025', 'Kementerian PSDM', 'Mendukung pelaksanaan agenda kementerian dan belajar sistem birokrasi kampus.')">
+          <span class="date">2025</span>
+          <h4>Staff Magang BEM PPNS</h4>
+          <p class="sub">Kementerian PSDM</p>
+        </div>
+        <div class="timeline-item" onclick="showPopup('Ketua MPK PK OSIS', '2023 - 2024', 'SMA Negeri 1 Kebomas', 'Memimpin lembaga legislatif sekolah, mengawasi kinerja OSIS, dan menyusun aspirasi siswa.')">
+          <span class="date">2023 - 2024</span>
+          <h4>Ketua MPK PK OSIS</h4>
+          <p class="sub">SMA Negeri 1 Kebomas</p>
+        </div>
+        <div class="timeline-item" onclick="showPopup('Anggota Paskas', '2022 - 2024', 'Pasukan Khusus SMAN 1 Kebomas', 'Melatih kedisiplinan, fisik, dan tanggung jawab dalam tugas pengibaran bendera.')">
+          <span class="date">2022 - 2024</span>
+          <h4>Anggota Pasukan Khusus</h4>
+          <p class="sub">Paskas SMAN 1 Kebomas</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION KEAHLIAN -->
+    <section id="skills">
+      <h2 class="section-title"><i data-lucide="layers"></i> KEAHLIAN</h2>
+      <div class="skills-wrapper">
+        <div class="card">
+          <h4 style="margin-bottom: 20px; display: flex; align-items: center; gap: 10px; color: var(--primary);">
+            <i data-lucide="cpu" size="20"></i> Hard Skills
+          </h4>
+          <div class="skill-tags">
+            <span class="skill-tag">Microsoft Office</span>
+            <span class="skill-tag">Canva Design</span>
+            <span class="skill-tag">AutoCAD</span>
+            <span class="skill-tag">VS Code</span>
+            <span class="skill-tag">Python</span>
+          </div>
+        </div>
+        <div class="card">
+          <h4 style="margin-bottom: 20px; display: flex; align-items: center; gap: 10px; color: var(--primary);">
+            <i data-lucide="users-2" size="20"></i> Soft Skills
+          </h4>
+          <div class="skill-tags">
+            <span class="skill-tag">Leadership</span>
+            <span class="skill-tag">Communication</span>
+            <span class="skill-tag">Teamwork</span>
+            <span class="skill-tag">Adaptability</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION KONTAK -->
+    <section id="contact">
+      <h2 class="section-title"><i data-lucide="send"></i> KONTAK</h2>
+      <div class="contact-links">
+        <a href="https://wa.me/6287766721190" target="_blank" class="contact-item">
+          <i data-lucide="smartphone" size="24" style="color: var(--primary);"></i>
+          <div class="contact-info-text">
+            <span class="contact-label">No. Telepon / WA</span>
+            <span class="contact-value">0877-6672-1190</span>
+          </div>
+        </a>
+        <a href="mailto:farid.afrilliawan@student.ppns.ac.id" class="contact-item">
+          <i data-lucide="mail" size="24" style="color: var(--primary);"></i>
+          <div class="contact-info-text">
+            <span class="contact-label">Email</span>
+            <span class="contact-value">farid.afrilliawan@student.ppns.ac.id</span>
+          </div>
+        </a>
+        <a href="https://www.linkedin.com/in/mukhamat-farid-afrilliawan-15025a386?utm_source=share_via&utm_content=profile&utm_medium=member_android" target="_blank" class="contact-item">
+          <i data-lucide="file-text" size="24" style="color: var(--primary);"></i>
+          <div class="contact-info-text">
+            <span class="contact-label">LinkedIn</span>
+            <span class="contact-value">Mukhamat Farid Afrilliawan</span>
+          </div>
+        </a>
+        <a href="https://www.instagram.com/fridd.afr?igsh=eGV2cnFhOWlhYWk=" target="_blank" class="contact-item">
+          <i data-lucide="camera" size="24" style="color: var(--primary);"></i>
+          <div class="contact-info-text">
+            <span class="contact-label">Instagram</span>
+            <span class="contact-value">@fridd.afr</span>
+          </div>
+        </a>
+        <a href="https://www.tiktok.com/@cloudpepps?_r=1&_d=f0dh8ed6m1m264&sec_uid=MS4wLjABAAAAm4VUDpanWRWSMLfOr1nPX_zrTVsrULMmXTQwjE7yyIiZ_WRXLTGppV_dwunZ2rjj&share_author_id=6915974771989758978&sharer_language=id&source=h5_t&u_code=deick2gj31lfci&timestamp=1774849432&user_id=6876961377984316418&sec_user_id=MS4wLjABAAAAmDpeMYEf2LR5wIeZM-5zlldwGsQ7_Wh_nbORE3win6PyjsFbFBqOH0m2t7MU99_C&item_author_type=2&utm_source=copy&utm_campaign=client_share&utm_medium=android&share_iid=7622803311531837204&share_link_id=ebd451dd-d7cf-4c77-b4f3-ae73df7cc70b&share_app_id=1180&ugbiz_name=ACCOUNT&ug_btm=b6880%2Cb5836&social_share_type=5&enable_checksum=1" target="_blank" class="contact-item">
+          <i data-lucide="music-2" size="24" style="color: var(--primary);"></i>
+          <div class="contact-info-text">
+            <span class="contact-label">TikTok</span>
+            <span class="contact-value">@cloudpepps</span>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <!-- SECTION PENUTUP -->
+    <section id="closing">
+      <h2 style="margin-bottom: 20px; color: var(--primary);">🌟 PENUTUP</h2>
+      <p style="font-size: 1.15rem; color: #cbd5e1; max-width: 850px; margin: 0 auto 30px auto;">
+        Terima kasih telah mengunjungi portofolio saya. Saya terbuka untuk peluang kolaborasi, pengembangan diri, maupun pengalaman baru yang dapat memberikan dampak positif bagi lingkungan.
+      </p>
+      <h3 style="color: #fff; font-weight: 600;">Mari terhubung dan berkembang bersama 🚀</h3>
+    </section>
+
+  </div>
+
+  <footer>
+    <p>&copy; 2026 Mukhamat Farid Afrilliawan. Built with Pride from PPNS.</p>
+  </footer>
+
+  <!-- MODAL ZOOM FOTO -->
+  <div id="img-modal" class="modal">
+    <img id="modal-content" class="modal-img" src="" alt="Zoomed view">
+  </div>
+
+  <!-- MODAL POPUP DETAIL -->
+  <div id="detail-modal" class="modal">
+    <div class="modal-content-card">
+      <div class="modal-close" onclick="closePopup()"><i data-lucide="x"></i></div>
+      <span id="pop-date" style="color: var(--primary); font-weight: 700; font-size: 0.9rem;"></span>
+      <h2 id="pop-title" style="color: #fff; margin: 10px 0;"></h2>
+      <h4 id="pop-sub" style="color: var(--text-muted); margin-bottom: 20px;"></h4>
+      <p id="pop-desc" style="color: #cbd5e1; line-height: 1.8;"></p>
+    </div>
+  </div>
+
+  <script>
+    lucide.createIcons();
+
+    const contentSections = ['profile', 'education', 'experience', 'skills', 'contact', 'closing'];
+    const sectionLabels = {
+      'profile': 'Riwayat Sekolah',
+      'education': 'Pengalaman',
+      'experience': 'Keahlian',
+      'skills': 'Kontak',
+      'contact': 'Selesai',
+      'closing': 'Ke Atas'
+    };
+
+    function goToNextSection() {
+      let currentSectionIndex = -1;
+      const scrollPos = window.scrollY + 80; // Margin offset yang lebih presisi
+
+      for (let i = contentSections.length - 1; i >= 0; i--) {
+        const element = document.getElementById(contentSections[i]);
+        if (element && scrollPos >= element.offsetTop) {
+          currentSectionIndex = i;
+          break;
+        }
+      }
+
+      if (currentSectionIndex === -1) {
+        document.getElementById('profile').scrollIntoView({ behavior: 'smooth' });
+      } else if (currentSectionIndex === contentSections.length - 1) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        const nextIndex = currentSectionIndex + 1;
+        document.getElementById(contentSections[nextIndex]).scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+
+    window.addEventListener('scroll', () => {
+      const nextBtn = document.getElementById('next-btn');
+      const nextText = document.getElementById('next-text');
+      const hero = document.getElementById('hero-header');
+      
+      const scrollPos = window.scrollY + 200;
+      const heroBottom = hero.offsetTop + hero.offsetHeight - 100;
+
+      if (window.scrollY > heroBottom) {
+        nextBtn.classList.add('visible');
+      } else {
+        nextBtn.classList.remove('visible');
+      }
+
+      let currentSectionIndex = -1;
+      for (let i = contentSections.length - 1; i >= 0; i--) {
+        const element = document.getElementById(contentSections[i]);
+        if (element && scrollPos >= element.offsetTop) {
+          currentSectionIndex = i;
+          break;
+        }
+      }
+
+      if (currentSectionIndex !== -1) {
+        const currentId = contentSections[currentSectionIndex];
+        nextText.innerText = sectionLabels[currentId] || 'Lanjut';
+      }
+    });
+
+    function toggleMenu(event) {
+      if (event) event.stopPropagation();
+      const menu = document.getElementById('nav-menu');
+      const icon = document.getElementById('menu-icon');
+      menu.classList.toggle('active');
+      const isActive = menu.classList.contains('active');
+      icon.setAttribute('data-lucide', isActive ? 'x' : 'menu');
+      lucide.createIcons();
+    }
+
+    function scrollToProfile(event) {
+      if (event.target.closest('.nav-toggle') || event.target.closest('.next-page-btn') || document.body.style.overflow === 'hidden') {
+        return;
+      }
+      document.getElementById('profile').scrollIntoView();
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('section').forEach(section => {
+      observer.observe(section);
+    });
+
+    const photo = document.getElementById('main-photo');
+    const modal = document.getElementById('img-modal');
+    const modalImg = document.getElementById('modal-content');
+
+    photo.onclick = () => {
+      modal.style.display = 'flex';
+      modalImg.src = photo.src;
+      document.body.style.overflow = 'hidden';
+    }
+
+    modal.onclick = () => {
+      modal.style.display = 'none';
+      document.body.style.overflow = 'auto';
+    }
+
+    const detailModal = document.getElementById('detail-modal');
+    
+    function showPopup(title, date, sub, desc) {
+      document.getElementById('pop-title').innerText = title;
+      document.getElementById('pop-date').innerText = date;
+      document.getElementById('pop-sub').innerText = sub;
+      document.getElementById('pop-desc').innerText = desc;
+      detailModal.style.display = 'flex';
+      document.body.style.overflow = 'hidden';
+      lucide.createIcons();
+    }
+
+    function closePopup() {
+      detailModal.style.display = 'none';
+      document.body.style.overflow = 'auto';
+    }
+
+    window.onclick = (event) => {
+      if (event.target == detailModal) closePopup();
+      if (event.target == modal) {
+        modal.style.display = 'none';
+        document.body.style.overflow = 'auto';
+      }
+    }
+  </script>
+</body>
+</html>
